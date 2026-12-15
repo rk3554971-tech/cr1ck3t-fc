@@ -408,6 +408,29 @@ function spotlightPool(){
   return club.length?club:DB.players;
 }
 /* team accent + label */
+/* Club-supplied "special ability" badge (9 club players; the other 13 render
+   none — a badge is never invented). SVG icon set matches the club's design
+   concepts: flame/shield/globe/anchor/zap/bats/rocket/target/power. */
+const BADGE_ICONS={
+  flame:'<path d="M12 3c1 3-3 4.5-3 8a5 5 0 0 0 10 0c0-2-1-3.5-2-5-.4 1.4-1.5 2-2.5 2C15.5 6.5 14 4.5 12 3z"/>',
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>',
+  anchor:'<circle cx="12" cy="5.5" r="2"/><path d="M12 7.5V20M5 13a7 7 0 0 0 14 0M5 13H3m18 0h-2M8.5 10.5h7"/>',
+  zap:'<path d="M13 2.5L5 13.5h5L9.5 21.5 19 9.5h-6z"/>',
+  bats:'<path d="M4 4l10 10M14 4L20 10M4 20L14 10M20 20L10 10"/>',
+  rocket:'<path d="M12 2.5c3 2.5 4 6 4 9l-2.5 4h-3L8 11.5c0-3 1-6.5 4-9z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 15.5L6 19m8-3.5L16 19"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  power:'<path d="M7 5.5c5-1.5 9 1 9 4.5 0 4-4 4.5-4 8M12 2.5l2.5 5.5-5.5 2M5 15.5l2.5 6 6-2.5"/>'
+};
+function badgeOf(p){
+  const bd=p.badge;
+  if(!bd||!bd.label)return '';
+  const ic=BADGE_ICONS[bd.icon]||BADGE_ICONS.zap;
+  return `<span class="ab-badge" style="--ab-acc:${bd.acc||'var(--lime)'}">
+    <span class="ab-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>
+    <span class="ab-label">${bd.label}</span>
+  </span>`;
+}
 function spotTeam(p){
   if(p.team==='DOM')return {full:'Dominator',acc:'#4d7dff'};
   if(p.team==='CLB')return {full:'The Club',acc:'#ffc93c'};
@@ -479,6 +502,7 @@ function renderSpotlight(){
       </div>
       <div class="spot-id">
         <span class="spot-teamline"><span class="pct-badge" style="background:${tm.acc}">${tm.full}</span></span>
+        ${p.badge?badgeOf(p):''}
         <h3 class="spot-name">${p.name}</h3>
         <div class="spot-role">${p.role||'All-round'}${p.num!=null?` · #${p.num}`:''}</div>
         <div class="spot-stats">
@@ -559,12 +583,14 @@ function renderHistoryMakers(){
    The full comparison tool lives on the dedicated page (#/battle).
    This is a cinematic two-player VS graphic that promotes it.
    ================================================================ */
+/* Home battle promo + dedicated-page default: the club's chosen matchup —
+   Paras Kumar vs Harsh Thakur (not just the top-2 by rating). */
 function battleTopTwo(){
   const pool=DB.players.filter(p=>p.importedT10);
   const all=pool.length?pool:DB.players;
   const byBat=[...all].sort((a,b)=>(statRatings(b).bat||0)-(statRatings(a).bat||0));
-  const A=byBat[0]||all[0];
-  const B=byBat[1]||all.find(p=>p.id!==A?.id)||all[0];
+  const A=all.find(p=>p.name==='Paras Kumar')||byBat[0]||all[0];
+  const B=all.find(p=>p.name==='Harsh Thakur')||byBat[1]||all.find(p=>p.id!==A?.id)||all[0];
   return [A,B];
 }
 function renderBattlePromo(){
@@ -1057,6 +1083,7 @@ function renderClubPlayer(p){
       <div>
         <h2 class="pf-name">${p.name}</h2>
         <div class="pf-tags"><span class="pf-tag acc">CLB · ${p.role||'T10'}</span><span class="pf-tag">T10 career · Stumps</span><span class="pf-tag ${p.avail!==false?'acc':''}">${p.avail===false?'Unavailable':'Available'}</span></div>
+        ${p.badge?badgeOf(p):''}
         <p class="hsub">Real career stats imported from the Stumps scorer app · ${dash(t.matches)} matches${b?' · '+dash(b.wickets)+' wickets':''}.</p>
         <div class="pf-tags" style="margin-top:12px">
           <span class="pf-tag" style="color:var(--lime)">T10 card rating</span>

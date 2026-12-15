@@ -2048,3 +2048,16 @@ body.low-anim .spot-stage{animation:none}
   .aw-title,.aw-trophy,.aw-soon,.aw-soon i,.aw-pill,.aw-pill i,.battle-vs,.bp-vs,.spot-stage{animation:none}
   .aw-particles{display:none}
 }
+
+/* ---------- Special ability badge (club-supplied, 9 club players) ---------- */
+.ab-badge{
+  display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  font-family:var(--font-cond);font-weight:800;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ab-acc);
+  border:1px solid color-mix(in srgb,var(--ab-acc) 45%,transparent);border-radius:999px;padding:6px 14px;
+  background:color-mix(in srgb,var(--ab-acc) 9%,transparent);
+}
+.ab-ic{display:flex;width:18px;height:18px}
+.ab-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.spot-id .ab-badge{margin-top:4px}
+@media(max-width:420px){.ab-badge{font-size:.64rem;padding:5px 11px}}

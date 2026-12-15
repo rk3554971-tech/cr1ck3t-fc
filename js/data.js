@@ -262,6 +262,21 @@ const CLUB_SPECIAL_NOTES = {
   'Ajay': ['An aggressive power hitter who brings explosive ball-striking ability and attacking intent to the batting lineup.'],
 };
 
+/* Club-supplied "special ability" badges (design concepts supplied by the
+   club, 2026-12-15). label + icon + accent per player; the other 13 club
+   players have no badge (rendered without one — never invented). */
+const CLUB_BADGES = {
+  'Paras Kumar': {label:'First-Ball Enforcer',        icon:'flame',    acc:'#ff9d4d'},
+  'Ishant':      {label:'Technical Master',           icon:'shield',   acc:'#ffc93c'},
+  'Aryan':       {label:'Left-Arm Advantage',         icon:'globe',   acc:'#4da3ff'},
+  'Pushkar':     {label:'Middle-Order Anchor',        icon:'anchor',   acc:'#9aa7b5'},
+  'Harsh Thakur':{label:'Game Breaker',               icon:'zap',      acc:'#c8ff1e'},
+  'Mayank':      {label:'Complete All-Rounder',       icon:'bats',    acc:'#c084fc'},
+  'Pulkit':      {label:'Bullet Pace',                icon:'rocket',   acc:'#ff5a5e'},
+  'Sameer':      {label:'Straight-Drive Specialist',  icon:'target',   acc:'#4da3ff'},
+  'Ajay':        {label:'Power Striker',              icon:'power',    acc:'#ff8a3d'},
+};
+
 const CLUB_PLAYERS = STUMPS_T10_CAREER.map((c,i)=>({
   id:'c'+String(i+1).padStart(2,'0'),
   name:c.name, team:'CLB', role:'T10', num:null, bat:null, bowl:null, avail:true,
@@ -269,6 +284,7 @@ const CLUB_PLAYERS = STUMPS_T10_CAREER.map((c,i)=>({
   bowlT10:(STUMPS_T10_BOWLING.find(b=>b.name===c.name)||null),
   photo:(typeof CLUB_PHOTOS!=='undefined'&&CLUB_PHOTOS[c.name])?CLUB_PHOTOS[c.name]:null, // club-supplied photo; null → initials face
   special:(CLUB_SPECIAL_NOTES[c.name]||[]).slice(), // club-written special notes; empty for the other 13 — never invented
+  badge:(CLUB_BADGES[c.name]||null), // club-supplied ability badge; null for the other 13 — never invented
   t10:{matches:c.matches,innings:c.innings,runs:c.runs,balls:c.balls,highest:c.highest,notOut:c.notOut,ducks:c.ducks,avg:c.avg,sr:c.sr,c100:c.c100,c50:c.c50,c30:c.c30,sixes:c.sixes,fours:c.fours},
   bio:'T10 career stats imported from the Stumps scorer app ('+c.matches+' matches, real records). Bowling career imported alongside.',
 }));
