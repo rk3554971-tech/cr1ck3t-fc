@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="CR1CK3T FC — Built for Glory. The club's real T10 players, career leaderboards and the Hall of Fame.">
+<meta name="theme-color" content="#05080a">
+<meta property="og:title" content="CR1CK3T FC — Built for Glory">
+<meta property="og:description" content="The CR1CK3T FC T10 squad. Real career stats, leaderboards and the Hall of Fame.">
+<meta property="og:type" content="website">
+<title>CR1CK3T FC — Built for Glory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.5 L27 6.4 V15.7 C27 22.1 22.4 26.9 16 29.2 C9.6 26.9 5 22.1 5 15.7 V6.4 Z' fill='%2305080a' stroke='%23ff2e44' stroke-width='1.6'/%3E%3Cg stroke='%23c8ff1e' stroke-width='1.4' stroke-linecap='round'%3E%3Cline x1='11.5' y1='22' x2='20.5' y2='10'/%3E%3Cline x1='20.5' y1='22' x2='11.5' y2='10'/%3E%3C/g%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23ff2e44'/%3E%3Cpath d='M14.2 15.5 h3.6' stroke='%23f4e6c8' stroke-width='.7'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305080a'/%3E%3Cpath d='M16 3.5 L25.5 7 V15.5 C25.5 21.2 21.4 25.4 16 27.5 C10.6 25.4 6.5 21.2 6.5 15.5 V7 Z' fill='none' stroke='%23ff2e44' stroke-width='1.4'/%3E%3Cg stroke='%23c8ff1e' stroke-width='1.3' stroke-linecap='round'%3E%3Cline x1='12' y1='21.5' x2='20' y2='10.5'/%3E%3Cline x1='20' y1='21.5' x2='12' y2='10.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='15' r='3' fill='%23ff2e44'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=2035">
+</head>
+<body>
+
+<div id="app" data-view="home">
+
+  <!-- ============ LOADER: CRICKET BALL ============ -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-ball">
+      <div class="ball-core">
+        <div class="ball-seam"></div>
+      </div>
+      <div class="loader-shadow"></div>
+    </div>
+    <div class="loader-word">CR1CK3T&nbsp;FC</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+
+  <!-- ============ TOP NAV ============ -->
+  <header class="nav" id="nav">
+    <a class="nav-logo" href="#/home" data-spa-link aria-label="CR1CK3T FC home">
+      <svg class="nav-logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.6 L27 6.6 V15.6 C27 22.1 22.5 26.9 16 29.2 C9.5 26.9 5 22.1 5 15.6 V6.6 Z" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="11.4" y1="22.5" x2="20.6" y2="10"/><line x1="20.6" y1="22.5" x2="11.4" y2="10"/></g><circle cx="16" cy="15.6" r="3.4" fill="currentColor" opacity=".9"/></svg>
+      <span class="nav-logo-text">CR1CK3T<small>FC</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#/home" data-spa-link>Home</a>
+      <a href="#/leaders" data-spa-link>Leaderboards</a>
+      <a href="#/players" data-spa-link>Players</a>
+      <a href="#/hall" data-spa-link>Hall of Fame</a>
+      <a href="#/community" data-spa-link>Community</a>
+      <a href="#/admin" data-spa-link class="nav-admin">Admin</a>
+    </nav>
+    <div class="nav-actions">
+      <span class="demo-flag" title="Demo build — data resets on reload">DEMO</span>
+      <button class="icon-btn" id="lowAnimBtn" title="Toggle low-animation mode" aria-label="Toggle low-animation mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M4 12h4l2.5-7 4 14L17 12h3"/></svg>
+      </button>
+      <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HOME ============ -->
+    <section id="page-home" class="page">
+
+      <!-- CINEMATIC HERO — full club photo, blurred-photo ambient, floodlights -->
+      <div class="dash-head hero-photo" id="hero">
+        <div class="hero-ambient" aria-hidden="true"></div>
+        <div class="hero-lights" aria-hidden="true"></div>
+        <img class="hero-img" src="assets/pitch.jpg" alt="The CR1CK3T FC T10 squad on the pitch" fetchpriority="high" draggable="false">
+        <div class="hero-fade" aria-hidden="true"></div>
+      </div>
+      <!-- premium CTA band — BELOW the photo, so buttons never cover players -->
+      <div class="hero-cta-band reveal">
+        <div class="dh-headline">
+          <span class="dh-line"></span>
+          <h1 class="dh-title">ONE CLUB.<br>ONE <em>LEGACY</em>.</h1>
+          <span class="dh-line"></span>
+        </div>
+        <div class="dh-cta">
+          <a href="#/players" data-spa-link class="btn btn-lime hero-btn">Explore Squad
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="16" height="16"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a href="#/leaders" data-spa-link class="btn btn-ghost hero-btn">View Rankings</a>
+        </div>
+      </div>
+
+      <!-- ANNUAL CRICKET AWARDS 2026 — black & gold ceremony (status-driven) -->
+      <div class="section awards-section reveal" id="awardsSection">
+        <div class="awards-wrap" id="awardsWrap"></div>
+      </div>
+
+      <!-- CLUB OVERVIEW — animated counters from the imported T10 career data -->
+      <div class="section reveal">
+        <div class="sec-head"><span class="sec-kicker">CLUB OVERVIEW</span><h2 class="sec-title">The Club In Numbers</h2></div>
+        <div class="club-overview" id="clubOverview"></div>
+        <div class="ap-actions"><span class="src-tag hist">T10 career · imported</span><span class="hsub">Totals combine each player's imported career record. No match total is claimed — shared appearances can't be counted as unique club matches.</span></div>
+      </div>
+
+      <!-- KINGS OF THE CLUB — six record-holder cards (auto-updating) -->
+      <div class="section reveal">
+        <div class="sec-head"><span class="sec-kicker">RECORD HOLDERS</span><h2 class="sec-title">Kings of the Club</h2></div>
+        <div class="kings-grid" id="kingsGrid"></div>
+        <div class="ap-actions"><span class="src-tag hist">T10 career · auto-updating</span><span class="hsub">Strike Rate needs a minimum of 25 matches; Economy a minimum of 200 balls bowled. Criteria shown on each card.</span></div>
+      </div>
+
+      <!-- SQUAD SPOTLIGHT — cinematic rotating player reveal -->
+      <div class="section reveal">
+        <div class="sec-head"><span class="sec-kicker">SQUAD SPOTLIGHT</span><h2 class="sec-title">The Players Who Carry It</h2></div>
+        <div class="spotlight" id="spotlight"></div>
+      </div>
+
+      <!-- HISTORY MAKERS — compact club-achievement strip (full board lives on Hall of Fame) -->
+      <div class="section reveal" id="historySection">
+        <div class="sec-head"><span class="sec-kicker">LEGACY</span><h2 class="sec-title">History Makers</h2>
+          <a class="sec-more" href="#/hall" data-spa-link>Full records &amp; milestones — Hall of Fame
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="hist-grid" id="historyGrid"></div>
+      </div>
+
+      <!-- PLAYER BATTLE — promo banner (full tool on the dedicated page) -->
+      <div class="section reveal">
+        <div class="sec-head"><span class="sec-kicker">HEAD TO HEAD</span><h2 class="sec-title">Player Battle</h2></div>
+        <div class="battle" id="battle"></div>
+      </div>
+
+      <!-- UPCOMING MATCHES — confirmed real fixtures only (section auto-hides when none) -->
+      <div class="section reveal" id="homeMatchesSection">
+        <div class="sec-head"><span class="sec-kicker">CONFIRMED FIXTURES</span><h2 class="sec-title">Upcoming Matches</h2></div>
+        <div class="home-matches" id="homeMatches"></div>
+      </div>
+
+      <!-- EXPLORE THE CLUB — navigation tiles -->
+      <div class="section reveal">
+        <div class="club-identity">
+          <h3 class="ci-title">MORE THAN A GAME.<br>WE ARE <em>CR1CK3T FC</em>.</h3>
+          <p class="ci-sub">The squad. The record book. The rivalry. This is where the club lives.</p>
+        </div>
+        <div class="identity-cards">
+          <a class="id-card id-ac" href="#/players" data-spa-link>
+            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 14.2c.4-.1.9-.2 1.5-.2 2.5 0 4.5 1.7 4.5 4.2"/></svg></span>
+            <h4>Meet the Squad</h4><p>Every player, card rating and full profile.</p><span class="id-cta">Explore</span>
+          </a>
+          <a class="id-card id-ac2" href="#/leaders" data-spa-link>
+            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <h4>Leaderboards</h4><p>The club's complete ranking centre.</p><span class="id-cta">Rank them</span>
+          </a>
+          <a class="id-card id-ac3" href="#/hall" data-spa-link>
+            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5V7a3 3 0 0 0 3 3M16 5.5h3.5V7a3 3 0 0 1-3 3"/><path d="M12 13.5V16M9.5 19.5h5M10 16h4l.6 3.5h-5.2z"/></svg></span>
+            <h4>Hall of Fame</h4><p>Records, milestones and the moments that matter.</p><span class="id-cta">Trophy room</span>
+          </a>
+          <a class="id-card id-ac4" href="#/community" data-spa-link>
+            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+            <h4>Community</h4><p>Polls, predictions and the club's own year in numbers.</p><span class="id-cta">Join in</span>
+          </a>
+          <a class="id-card id-ac5" href="#/battle" data-spa-link>
+            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4.5"/><path d="M7.5 9.5v5M5.5 12h4"/><circle cx="17.5" cy="12" r="4.5"/><path d="M15.5 12l2-2M15.5 12l2 2"/></svg></span>
+            <h4>Player Battle</h4><p>Settle it head to head — batting and bowling.</p><span class="id-cta">Compare</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.6 L27 6.6 V15.6 C27 22.1 22.5 26.9 16 29.2 C9.5 26.9 5 22.1 5 15.6 V6.6 Z" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="11.4" y1="22.5" x2="20.6" y2="10"/><line x1="20.6" y1="22.5" x2="11.4" y2="10"/></g><circle cx="16" cy="15.6" r="3.4" fill="currentColor" opacity=".9"/></svg>
+            <div class="footer-wordmark"><b>CR1CK3T FC</b><span>The T10 Club</span></div>
+          </div>
+          <p class="footer-tagline">Built for the game. Driven by passion. United as one.</p>
+          <nav class="footer-links" aria-label="Site">
+            <a href="#/home" data-spa-link>Home</a>
+            <a href="#/players" data-spa-link>Squad</a>
+            <a href="#/leaders" data-spa-link>Leaderboards</a>
+            <a href="#/hall" data-spa-link>Hall of Fame</a>
+            <a href="#/battle" data-spa-link>Player Battle</a>
+            <a href="#/community" data-spa-link>Community</a>
+            <a href="#/teams" data-spa-link>Smart Teams</a>
+            <a href="#/admin" data-spa-link>Admin</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 CR1CK3T FC. All rights reserved.</span>
+          <span class="footer-demo">Demo build — data is local to this browser; a connected backend replaces it in production.</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============ PLAYER BATTLE (dedicated comparison page) ============ -->
+    <section id="page-battle" class="page">
+      <div class="page-head"><span class="sec-kicker">HEAD TO HEAD</span><h1 class="page-title">Player <em>Battle</em></h1>
+        <p class="page-sub">Pick two players. Ratings, batting and bowling compared from the same authoritative records used across the site — nothing invented, missing figures shown as “—”.</p>
+      </div>
+      <div class="section" id="battlePageBody"></div>
+    </section>
+
+    <!-- ============ LEADERS ============ -->
+    <section id="page-leaders" class="page">
+      <div class="page-head"><span class="sec-kicker">RANKINGS CENTRE</span><h1 class="page-title">Leaderboards</h1></div>
+      <div class="section">
+        <div class="board-tabs" id="boardTabs"></div>
+        <div class="board-filters" id="boardFilters">
+          <label>Min matches <input type="number" id="bfMinM" value="1" min="1"></label>
+          <label>Season <select id="bfSeason"><option value="all">All</option><option value="s3">Season 03</option><option value="hist">Historical (S1–S2)</option></select></label>
+          <label>Team <select id="bfTeam"><option value="all">All teams</option><option value="DOM">Dominator</option><option value="DES">Destroyer</option></select></label>
+          <label>Format <select id="bfFormat"><option value="all">All formats</option><option value="T20">T20</option><option value="T10">T10</option><option value="12-over">12-over</option></select></label>
+          <button class="btn btn-ghost btn-sm" id="bfReset">Reset</button>
+        </div>
+        <div id="boardSource"></div>
+        <div id="boardBoards" class="match-tabs"></div>
+        <div id="boardBody"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLAYERS ============ -->
+    <section id="page-players" class="page">
+      <div class="page-head"><span class="sec-kicker">SQUAD CARDS</span><h1 class="page-title">The Players</h1>
+        <p class="page-sub">Club player cards carry the club's T10 card ratings (BAT / BOWL, out of 100) next to their real Stumps T10 career import. Click a card for the full profile.</p>
+      </div>
+      <div class="section">
+        <div class="filter-row" id="playerViewTabs">
+          <button class="chip active" data-pv="cards">Cards</button>
+          <button class="chip" data-pv="stats">Statistics</button>
+        </div>
+        <div class="filter-row" id="playerFilters">
+          <button class="chip active" data-team="CLB">Club (your players)</button>
+          <button class="chip" data-team="DOM">Dominator</button>
+          <button class="chip" data-team="DES">Destroyer</button>
+          <button class="chip" data-team="all">All</button>
+        </div>
+        <div class="card-grid" id="playerCardGrid"></div>
+        <div id="playerStatsBody" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLAYER PROFILE ============ -->
+    <section id="page-player" class="page"><div class="section narrow" id="playerProfile"></div></section>
+
+    <!-- ============ HALL OF FAME ============ -->
+    <section id="page-hall" class="page">
+      <div class="page-head hall-head"><span class="sec-kicker">THE TROPHY ROOM</span><h1 class="page-title">Hall of Fame</h1></div>
+      <div class="section narrow" id="hallBody"></div>
+    </section>
+
+    <!-- ============ SMART TEAMS ============ -->
+    <section id="page-teams" class="page">
+      <div class="page-head"><span class="sec-kicker">CAPTAIN'S DESK</span><h1 class="page-title">Smart Team Selection</h1></div>
+      <div class="section narrow" id="smartTeamsBody"></div>
+    </section>
+
+    <!-- ============ ACHIEVEMENTS ============ -->
+    <section id="page-achievements" class="page">
+      <div class="page-head"><span class="sec-kicker">PROGRESS &amp; GLORY</span><h1 class="page-title">Achievements</h1></div>
+      <div class="section narrow" id="achBody"></div>
+    </section>
+
+    <!-- ============ COMMUNITY ============ -->
+    <section id="page-community" class="page">
+      <div class="page-head"><span class="sec-kicker">THE LOCKER ROOM</span><h1 class="page-title">Community</h1></div>
+      <div class="section narrow" id="communityBody"></div>
+    </section>
+
+    <!-- ============ ADMIN ============ -->
+    <section id="page-admin" class="page"><div class="section narrow" id="adminBody"></div></section>
+  </main>
+
+  <!-- ============ MOBILE BOTTOM NAV ============ -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
+    <a href="#/home" data-spa-link data-mnav="home"><i></i><em>Home</em></a>
+    <a href="#/leaders" data-spa-link data-mnav="leaders"><i></i><em>Rankings</em></a>
+    <a href="#/players" data-spa-link data-mnav="players"><i></i><em>Players</em></a>
+    <a href="#/community" data-spa-link data-mnav="more"><i></i><em>More</em></a>
+  </nav>
+
+  <button id="toTop" class="to-top" aria-label="Back to top">↑</button>
+
+  <!-- toasts / celebrations -->
+  <div id="toastZone" class="toast-zone" aria-live="polite"></div>
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <dialog id="shareDialog" class="dialog">
+    <div class="dialog-head"><h3>Share this card</h3><button class="icon-btn dialog-x" id="shareClose" aria-label="Close">✕</button></div>
+    <div id="shareBody" class="dialog-body"></div>
+  </dialog>
+</div>
+
+<script src="js/data.js?v=2035"></script>
+<script src="js/engine.js?v=2035"></script>
+<script src="js/charts.js?v=2035"></script>
+<script src="js/cards.js?v=2035"></script>
+<script src="js/app.js?v=2035"></script>
+</body>
+</html>

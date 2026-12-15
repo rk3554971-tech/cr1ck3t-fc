@@ -1,0 +1,8 @@
+{
+  "apiKey": "PASTE_YOUR_API_KEY",
+  "clubId": "PASTE_YOUR_CLUB_ID",
+  "season": "S2",
+  "team": "",
+  "maxMatches": 0,
+  "onlyCompleted": true
+}

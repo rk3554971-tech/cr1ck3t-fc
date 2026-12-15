@@ -1,0 +1,18 @@
+{
+  "name": "CR1CK3T FC — Ultimate Cricket Club",
+  "short_name": "CR1CK3T FC",
+  "description": "The ultimate cricket club platform: rivalry, match centre, leaderboards, player cards, analytics, poster studio and admin suite. Runs fully offline from local demo data.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#05080a",
+  "theme_color": "#05080a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2305080a'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23c8ff1e' stroke-width='2'/%3E%3Cpath d='M7 25 L25 7' stroke='%23c8ff1e' stroke-width='2'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
