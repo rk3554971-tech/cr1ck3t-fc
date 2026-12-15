@@ -511,20 +511,38 @@ const MATCHES = [
 ];
 
 /* ---------------- Hall of Fame (imported club records, S1–S2 era) -------- */
-const HALL = [
-  {cat:'SEASON MVP', year:'Season 02', title:'Season MVP', who:'Arjun Rathore',
-   text:'Imported club record. Arjun’s 180-run season with a 320 strike rate made him the MVP of S2. (Imported record — no S3 match data exists for this award.)'},
-  {cat:'GOLDEN BAT', year:'Season 02', title:'Golden Bat', who:'Zaid Khan',
-   text:'Zaid took the S2 Golden Bat with the league’s highest 400+ runs in one season. His 61* in S2 remains a club record for a chase innings. (Imported record.)'},
-  {cat:'GOLDEN BALL', year:'Season 02', title:'Golden Ball', who:'Shaik Aslam',
-   text:'Shaik’s S2 Golden Ball came with 11 wickets at a 6.9 economy — the club’s best recorded bowling figures. (Imported record.)'},
-  {cat:'BEST FIELDER', year:'Season 01', title:'Best Fielder', who:'Ishaan Sethi',
-   text:'First S1 Best Fielder award. Ishaan’s 9-catch record from S1 still stands in the imported records. (Imported record.)'},
-  {cat:'CLUB RECORD', year:'Season 02', title:'Highest Individual Score', who:'Rohan Bhatia — 61*',
-   text:'The club-record 61* (S2, imported) remains the highest single-innings score in the club’s records. No S3 innings in the sample data has passed it.'},
-  {cat:'HISTORIC RIVALRY', year:'Season 01', title:'The M2 Classic', who:'DOM 172/6 · DES 173/5 (19.4)',
-   text:'The S1 rivalry decider: Destroyer chased it off the final ball, Rohan Bhatia not out. The match that named the rivalry. (Imported record — 1 all-time H2H win for DES.)'},
-];
+/* Club Hall of Fame — trophy list computed from the imported Stumps T10 career
+   data (the same source as the Kings cards). Every holder & figure is a real
+   club record; nothing is invented, and the list auto-updates with the import.
+   The old demo-squad awards (season MVP / Golden Bat / Best Fielder / rivalry)
+   are gone — they referenced players that are not on the club roster. */
+const HALL = (()=>{
+  const bat=k=>[...STUMPS_T10_CAREER].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k])[0];
+  const bowl=k=>[...STUMPS_T10_BOWLING].filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k])[0];
+  const best=(x)=>{const m=String(x||'').match(/^(\d+)\/(\d+)$/);return m?{w:+m[1],r:+m[2],s:x}:null;};
+  const haulsOk=[...STUMPS_T10_BOWLING].map(b=>({n:b.name,b:b})).filter(o=>best(o.b.best));
+  const maxW=haulsOk.length?Math.max(...haulsOk.map(o=>best(o.b.best).w)):0;
+  const topHauls=haulsOk.filter(o=>best(o.b.best).w===maxW).sort((a,b)=>best(a.b.best).r-best(b.b.best).r);
+  const runs=bat('runs'), high=bat('highest'), sr=bat('sr'), sixes=bat('sixes'), matches=bat('matches'), wkts=bowl('wickets');
+  const haulWho=topHauls.map(o=>o.n+' '+o.b.best).join(' · ');
+  const noRec='No record on file yet.';
+  return [
+    {cat:'T10 CAREER', title:'Most Career Runs', who:runs?`${runs.name} — ${runs.runs.toLocaleString()}`:'No record',
+     text:runs?`${runs.name} tops the Stumps T10 career import with ${runs.runs.toLocaleString()} runs across ${runs.matches} matches — the club's highest career run total. (Imported record, separate from the S3 sample.)`:noRec},
+    {cat:'T10 CAREER', title:'Most Career Wickets', who:wkts?`${wkts.name} — ${wkts.wickets}`:'No record',
+     text:wkts?`${wkts.name} holds the club's wicket record with ${wkts.wickets} career T10 wickets in ${wkts.innings} bowling innings. (Imported record.)`:noRec},
+    {cat:'T10 CAREER', title:'Highest Individual Score', who:high?`${high.name} — ${high.highest}*`:'No record',
+     text:high?`${high.name}'s ${high.highest}* is the highest single-innings T10 score in the import. (Imported record.)`:noRec},
+    {cat:'T10 CAREER', title:'Most Career Sixes', who:sixes?`${sixes.name} — ${sixes.sixes}`:'No record',
+     text:sixes?`${sixes.name} has struck ${sixes.sixes} career sixes — the club's highest in the T10 import. (Imported record.)`:noRec},
+    {cat:'T10 CAREER', title:'Best Bowling Figures', who:topHauls.length?haulWho:'No record',
+     text:topHauls.length?`The club's finest T10 bowling haul${topHauls.length>1?'s':''}: ${maxW} wickets — ${haulWho}. (Imported record.)`:noRec},
+    {cat:'T10 CAREER', title:'Fastest T10 Batting', who:sr?`${sr.name} — ${sr.sr} SR`:'No record',
+     text:sr?`${sr.name} leads the club's career strike rate at ${sr.sr}, the quickest T10 batting return on the import. (Imported record.)`:noRec},
+    {cat:'T10 CAREER', title:'Most T10 Matches', who:matches?`${matches.name} — ${matches.matches}`:'No record',
+     text:matches?`${matches.name} has featured in ${matches.matches} T10 career matches — the most of any club player on the import. (Imported record.)`:noRec},
+  ];
+})();
 
 /* ---------------- Announcements & Highlights ---------------- */
 const ANNOUNCEMENTS = [
