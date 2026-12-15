@@ -123,7 +123,7 @@ function route(){
   const parts=h.split('/');
   const v=parts[0]||'home';
   const arg=parts[1]||null;
-  const known=['home','leaders','players','player','hall','community','teams','achievements','admin','battle'];
+  const known=['home','leaders','players','player','hall','teams','achievements','admin','battle'];
   const target=known.includes(v)?v:'home';
   stopHomeTimers(); stopSpotAuto(); // kill home-page timers when navigating
   document.getElementById('app').dataset.view=target;
@@ -135,15 +135,15 @@ function route(){
   document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/'+target));
   document.querySelectorAll('.mobile-nav a').forEach(a=>{
     const mv=a.dataset.mnav;
-    const map={home:'home',matches:'matches',leaders:'leaders',players:'players',more:'community'};
-    a.classList.toggle('active',target===map[mv]||(mv==='more'&&target==='community'));
+    const map={home:'home',matches:'matches',leaders:'leaders',players:'players'};
+    a.classList.toggle('active',target===map[mv]);
   });
   window.scrollTo(0,0);
   /* render */
   ({
     home:renderHome,
     leaders:renderLeaders,players:renderPlayers,player:()=>renderPlayerProfile(arg),
-    hall:renderHall,community:renderCommunity,
+    hall:renderHall,
     teams:renderSmartTeams,achievements:renderAchievements,
     battle:renderBattlePage,
     admin:renderAdmin
@@ -1333,62 +1333,6 @@ function renderAchievements(){
 }
 
 /* ================================================================
-   COMMUNITY
-   ================================================================ */
-function renderCommunity(){
-  const el=document.getElementById('communityBody');
-  const wrap=wrappedFor(weekMVP());
-  el.innerHTML=`
-    <div class="community-grid">
-      <div class="wrapped-card reveal">
-        <h3>${wrap.p.name}'s CR1CK3T FC Wrapped</h3>
-        <div class="wr-sub">Season 03 · personalized recap (sample data)</div>
-        <div class="wr-stats">
-          <div><b>${wrap.top.hi}</b><span>Top score</span></div>
-          <div><b>${wrap.top.sixes}</b><span>Sixes launched</span></div>
-          <div><b>${wrap.top.wickets}</b><span>Wickets</span></div>
-          <div><b>${wrap.top.poms}</b><span>POM awards</span></div>
-        </div>
-        <p class="hsub" style="margin-top:16px">${wrap.fun}</p>
-      </div>
-      <div class="ana-card"><h3 class="card-title">Photo Gallery (match memories)</h3>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-          ${['DOM vs DES · M1','M2 · 189 masterclass','M3 · T10 express','M4 · Cup chase','Ground A floodlights','Locker room S3'].map(g=>`<div style="aspect-ratio:4/3;background:linear-gradient(135deg,#12181f,#0a0e12);border:1px solid var(--line);border-radius:8px;display:flex;align-items:flex-end;padding:8px"><span class="hsub" style="font-size:.62rem">${g}</span></div>`).join('')}
-        </div>
-        <p class="hsub" style="margin-top:10px">Sample thumbnails — replace with real photos via the admin panel or by dropping images into /photos.</p>
-      </div>
-    </div>
-    <div class="section" style="max-width:700px;margin-top:26px">
-      <h3 class="card-title">Match Predictions (no real money)</h3>
-      <div id="pollZone"></div>
-    </div>
-    <div class="section" style="max-width:700px">
-      <h3 class="card-title">Player Reactions</h3>
-      <div id="comReacts"></div>
-    </div>`;
-  renderPolls();
-  document.getElementById('comReacts').innerHTML=DB.players.filter(p=>p.importedT10).slice(0,6).map(p=>`<div class="mr-row" style="border-bottom:1px solid var(--line);padding:10px 0"><span class="mr-name">${p.name}</span><span class="mr-val">🏏 ${Math.floor(Math.random()*4)+2}</span></div>`).join('');
-}
-function renderPolls(){
-  const z=document.getElementById('pollZone');if(!z)return;
-  z.innerHTML=DB.polls.map(p=>{
-    const total=p.votes.reduce((s,v)=>s+v,0)||1;
-    const picked=p._picked!=null;
-    const showBars=p.closed||picked;
-    return `<div class="poll-item"><h4>${p.q}</h4>
-      ${p.opts.map((o,i)=>`<div class="poll-opt ${picked&&p._picked===i?'picked':''}" data-poll="${p.id}" data-opt="${i}">
-        <span style="flex:1">${o}${showBars?`<div class="poll-bar"><i style="width:${(p.votes[i]/total*100)}%"></i></div>`:''}</span>
-        <span class="po-pct">${showBars?Math.round(p.votes[i]/total*100)+'%':''}</span></div>`).join('')}</div>`;
-  }).join('');
-  z.querySelectorAll('.poll-opt').forEach(o=>o.addEventListener('click',()=>{
-    const p=DB.polls.find(x=>x.id===o.dataset.poll);if(p.closed)return;
-    const i=+o.dataset.opt;
-    if(p._picked==null){p.votes[i]++;p._picked=i;saveDB();audit('You','Voted in poll '+p.id);}
-    renderPolls();
-  }));
-}
-
-/* ================================================================
    ADMIN
    ------------------------ */
 /* Admin-only access. Single admin role — the multi-role picker (super/admin/
@@ -1399,13 +1343,15 @@ function renderPolls(){
    to #/admin. To use a real backend, swap `loginAdmin` for a Supabase/auth
    call and both checks for the real session. No privileged DB credentials are
    stored or exposed on the frontend. */
-/* demo credentials — deliberately plain, shown on the login card so it's obvious
-   this is a demo and not a real secret. */
-const ADMIN_DEMO_USER='admin', ADMIN_DEMO_PASS='cr1ck3t';
+/* Admin login. Username + password are client-side only (this is a static demo
+   build, not a real auth backend) — the credentials are NOT shown on the login
+   card. To wire a real backend, swap loginAdmin() for a Supabase/auth call and
+   both checks for the real session. No privileged DB credentials are exposed. */
+const ADMIN_USER='admin', ADMIN_PASS='Ritik@8168';
 function loginAdmin(user,pass){
-  if(user.trim()===ADMIN_DEMO_USER&&pass===ADMIN_DEMO_PASS){
+  if(user.trim()===ADMIN_USER&&pass===ADMIN_PASS){
     localStorage.setItem('cr1ck3tfc.admin','1');
-    audit('admin','Admin logged in (demo)');
+    audit('admin','Admin logged in');
     return true;
   }
   return false;
@@ -1421,18 +1367,18 @@ function renderAdmin(){
   if(localStorage.getItem('cr1ck3tfc.admin')!=='1'){
     el.innerHTML=`<div class="admin-gate">
       <h2>Admin Access</h2>
-      <p>Admin-only. Enter the demo credentials to manage players, stats, imports and the live panel.</p>
-      <div class="ap-field"><label>Username</label><input type="text" id="admUser" autocomplete="off" placeholder="admin"></div>
-      <div class="ap-field"><label>Password</label><input type="password" id="admPass" autocomplete="off" placeholder="demo password"></div>
+      <p>Admin-only. Sign in to manage players, stats, imports and the live panel.</p>
+      <div class="ap-field"><label>Username</label><input type="text" id="admUser" autocomplete="off" placeholder="Username"></div>
+      <div class="ap-field"><label>Password</label><input type="password" id="admPass" autocomplete="off" placeholder="Password"></div>
       <button class="btn btn-lime" id="adminEnter">Sign in</button>
-      <div class="admin-hint">Demo credentials: <code>admin</code> / <code>cr1ck3t</code>. In production this is a secure Supabase admin session — the demo stores the flag in localStorage and enforces every action client-side.</div>
-      <div class="ap-actions" style="margin-top:16px"><button class="btn btn-ghost btn-sm" id="adminReset">Reset demo database</button></div>
+      <div class="admin-hint">This static demo enforces every action client-side and stores the session flag in localStorage. In production this is a secure backend admin session — no privileged database credentials are exposed on the frontend.</div>
+      <div class="ap-actions" style="margin-top:16px"><button class="btn btn-ghost btn-sm" id="adminReset">Reset database</button></div>
     </div>`;
     const enter=()=>{
       const u=document.getElementById('admUser').value;
       const pw=document.getElementById('admPass').value;
       if(loginAdmin(u,pw)){renderAdminPanel();}
-      else toast('Wrong credentials — try admin / cr1ck3t','🔒');
+      else toast('Wrong credentials','🔒');
     };
     document.getElementById('adminEnter').addEventListener('click',enter);
     document.getElementById('admPass').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});

@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.5 L27 6.4 V15.7 C27 22.1 22.4 26.9 16 29.2 C9.6 26.9 5 22.1 5 15.7 V6.4 Z' fill='%2305080a' stroke='%23ff2e44' stroke-width='1.6'/%3E%3Cg stroke='%23c8ff1e' stroke-width='1.4' stroke-linecap='round'%3E%3Cline x1='11.5' y1='22' x2='20.5' y2='10'/%3E%3Cline x1='20.5' y1='22' x2='11.5' y2='10'/%3E%3C/g%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23ff2e44'/%3E%3Cpath d='M14.2 15.5 h3.6' stroke='%23f4e6c8' stroke-width='.7'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305080a'/%3E%3Cpath d='M16 3.5 L25.5 7 V15.5 C25.5 21.2 21.4 25.4 16 27.5 C10.6 25.4 6.5 21.2 6.5 15.5 V7 Z' fill='none' stroke='%23ff2e44' stroke-width='1.4'/%3E%3Cg stroke='%23c8ff1e' stroke-width='1.3' stroke-linecap='round'%3E%3Cline x1='12' y1='21.5' x2='20' y2='10.5'/%3E%3Cline x1='20' y1='21.5' x2='12' y2='10.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='15' r='3' fill='%23ff2e44'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=2040">
+<link rel="stylesheet" href="css/style.css?v=2041">
 </head>
 <body>
 
@@ -41,7 +41,6 @@
       <a href="#/leaders" data-spa-link>Leaderboards</a>
       <a href="#/players" data-spa-link>Players</a>
       <a href="#/hall" data-spa-link>Hall of Fame</a>
-      <a href="#/community" data-spa-link>Community</a>
       <a href="#/admin" data-spa-link class="nav-admin">Admin</a>
     </nav>
     <div class="nav-actions">
@@ -147,10 +146,6 @@
             <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5V7a3 3 0 0 0 3 3M16 5.5h3.5V7a3 3 0 0 1-3 3"/><path d="M12 13.5V16M9.5 19.5h5M10 16h4l.6 3.5h-5.2z"/></svg></span>
             <h4>Hall of Fame</h4><p>Records, milestones and the moments that matter.</p><span class="id-cta">Trophy room</span>
           </a>
-          <a class="id-card id-ac4" href="#/community" data-spa-link>
-            <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
-            <h4>Community</h4><p>Polls, predictions and the club's own year in numbers.</p><span class="id-cta">Join in</span>
-          </a>
           <a class="id-card id-ac5" href="#/battle" data-spa-link>
             <span class="id-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4.5"/><path d="M7.5 9.5v5M5.5 12h4"/><circle cx="17.5" cy="12" r="4.5"/><path d="M15.5 12l2-2M15.5 12l2 2"/></svg></span>
             <h4>Player Battle</h4><p>Settle it head to head — batting and bowling.</p><span class="id-cta">Compare</span>
@@ -172,7 +167,6 @@
             <a href="#/leaders" data-spa-link>Leaderboards</a>
             <a href="#/hall" data-spa-link>Hall of Fame</a>
             <a href="#/battle" data-spa-link>Player Battle</a>
-            <a href="#/community" data-spa-link>Community</a>
             <a href="#/teams" data-spa-link>Smart Teams</a>
             <a href="#/admin" data-spa-link>Admin</a>
           </nav>
@@ -250,10 +244,6 @@
     </section>
 
     <!-- ============ COMMUNITY ============ -->
-    <section id="page-community" class="page">
-      <div class="page-head"><span class="sec-kicker">THE LOCKER ROOM</span><h1 class="page-title">Community</h1></div>
-      <div class="section narrow" id="communityBody"></div>
-    </section>
 
     <!-- ============ ADMIN ============ -->
     <section id="page-admin" class="page"><div class="section narrow" id="adminBody"></div></section>
@@ -264,7 +254,6 @@
     <a href="#/home" data-spa-link data-mnav="home"><i></i><em>Home</em></a>
     <a href="#/leaders" data-spa-link data-mnav="leaders"><i></i><em>Rankings</em></a>
     <a href="#/players" data-spa-link data-mnav="players"><i></i><em>Players</em></a>
-    <a href="#/community" data-spa-link data-mnav="more"><i></i><em>More</em></a>
   </nav>
 
   <button id="toTop" class="to-top" aria-label="Back to top">↑</button>
@@ -280,10 +269,10 @@
   </dialog>
 </div>
 
-<script src="js/data.js?v=2040"></script>
-<script src="js/engine.js?v=2040"></script>
-<script src="js/charts.js?v=2040"></script>
-<script src="js/cards.js?v=2040"></script>
-<script src="js/app.js?v=2040"></script>
+<script src="js/data.js?v=2041"></script>
+<script src="js/engine.js?v=2041"></script>
+<script src="js/charts.js?v=2041"></script>
+<script src="js/cards.js?v=2041"></script>
+<script src="js/app.js?v=2041"></script>
 </body>
 </html>
