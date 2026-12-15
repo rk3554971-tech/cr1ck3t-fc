@@ -27,6 +27,10 @@ function seedClubPlayers(){
     if(ex&&ex.importedT10&&ex.id===cp.id&&!ex.bowlT10&&cp.bowlT10){ ex.bowlT10=cp.bowlT10; n++; }
     /* Backfill the club-supplied portrait onto EXISTING club rows (pre-photo DBs). */
     if(ex&&ex.importedT10&&ex.id===cp.id&&!ex.photo&&cp.photo){ ex.photo=cp.photo; n++; }
+    /* Backfill the club-written Special Notes onto EXISTING club rows (pre-notes
+       DBs). Only when the stored field is empty — an admin's own special points
+       are never overwritten, and players without a club note keep whatever they had. */
+    if(ex&&ex.importedT10&&ex.id===cp.id&&cp.special&&!(ex.special&&ex.special.length)){ ex.special=cp.special.slice(); n++; }
     /* Seed the imported T10 batting as an override — these are the REAL
        numbers; SR/avg kept verbatim (recorded rates, not derived).
        fours===null (not recorded) is deliberately skipped, not zeroed.

@@ -245,13 +245,30 @@ const AWARDS_2026_DEFAULT = {
    Their t10 + bowlT10 blocks are seeded into statOverrides on load so the
    Statistics table, boards and cards show these REAL figures instead of the
    demo S3 sample. */
+/* Club-written "Special Notes" (the profile Special Points section),
+   supplied 2026-12-15. These are the club's own player descriptions —
+   not invented. The 13 club players with no note keep showing
+   "No special points yet." engine.seedClubPlayers backfills these onto
+   EXISTING localStorage DBs without ever overwriting admin-edited notes. */
+const CLUB_SPECIAL_NOTES = {
+  'Paras Kumar': ['Explosive six-hitting ability with the confidence to attack from the very first ball. Capable of putting bowlers under immediate pressure.'],
+  'Ishant': ['Technically strong batsman who puts a high price on his wicket. His composed approach and solid batting technique make him difficult to dismiss.'],
+  'Aryan': ['A left-arm pacer whose unique bowling angle gives him a natural advantage against opposition batsmen.'],
+  'Pushkar': ['A dependable middle-order batsman who provides stability and strengthens the batting lineup.'],
+  'Harsh Thakur': ['A destructive power hitter capable of turning the game around in just six or seven deliveries with his exceptional six-hitting ability.'],
+  'Mayank': ['A highly versatile all-rounder and reliable finisher. Known for his consistent good-length deliveries and ability to pick up crucial wickets.'],
+  'Pulkit': ['A tall fast bowler with electrifying pace. His height and bullet-speed deliveries make him a challenging bowler to face.'],
+  'Sameer': ['A skilled batsman known for his clean and controlled shots down the ground.'],
+  'Ajay': ['An aggressive power hitter who brings explosive ball-striking ability and attacking intent to the batting lineup.'],
+};
+
 const CLUB_PLAYERS = STUMPS_T10_CAREER.map((c,i)=>({
   id:'c'+String(i+1).padStart(2,'0'),
   name:c.name, team:'CLB', role:'T10', num:null, bat:null, bowl:null, avail:true,
   importedT10:true,
   bowlT10:(STUMPS_T10_BOWLING.find(b=>b.name===c.name)||null),
   photo:(typeof CLUB_PHOTOS!=='undefined'&&CLUB_PHOTOS[c.name])?CLUB_PHOTOS[c.name]:null, // club-supplied photo; null → initials face
-  special:[], // "special points" — empty until the club supplies them; never invented
+  special:(CLUB_SPECIAL_NOTES[c.name]||[]).slice(), // club-written special notes; empty for the other 13 — never invented
   t10:{matches:c.matches,innings:c.innings,runs:c.runs,balls:c.balls,highest:c.highest,notOut:c.notOut,ducks:c.ducks,avg:c.avg,sr:c.sr,c100:c.c100,c50:c.c50,c30:c.c30,sixes:c.sixes,fours:c.fours},
   bio:'T10 career stats imported from the Stumps scorer app ('+c.matches+' matches, real records). Bowling career imported alongside.',
 }));

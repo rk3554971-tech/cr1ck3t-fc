@@ -603,8 +603,12 @@ function renderBattlePage(){
   const pool=DB.players.filter(p=>p.importedT10);
   const all=pool.length?pool:DB.players;
   const byBat=[...all].sort((a,b)=>(statRatings(b).bat||0)-(statRatings(a).bat||0));
-  if(!battleA||!P(battleA))battleA=byBat[0]?.id||all[0]?.id;
-  if(!battleB||!P(battleB))battleB=byBat[1]?.id||(byBat[0]?all.find(x=>x.id!==battleA)?.id:all[0]?.id);
+  /* Club-chosen default matchup: Paras Kumar vs Harsh Thakur.
+     Falls back to the top-2 by BAT rating only if either name is missing. */
+  const byName=n=>all.find(x=>x.name===n);
+  const dA=byName('Paras Kumar')||byBat[0], dB=byName('Harsh Thakur')||byBat[1];
+  if(!battleA||!P(battleA))battleA=dA?.id||all[0]?.id;
+  if(!battleB||!P(battleB))battleB=dB?.id&&dB.id!==battleA?dB.id:(all.find(x=>x.id!==battleA)?.id||all[0]?.id);
   const A=P(battleA),B=P(battleB);
   const sa=statRatings(A),sb=statRatings(B);
   const metrics=battleMetrics(battleA,battleB);
