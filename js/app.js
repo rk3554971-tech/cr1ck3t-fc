@@ -400,10 +400,12 @@ function renderKings(){
    HOME — PLAYER SPOTLIGHT (rotating carousel, swipe + per-player theme)
    ================================================================ */
 let spotIdx=0, spotAuto=null, spotPaused=false;
+/* Squad Spotlight shows ONLY the club's real players (CLB). The S3 demo
+   squad (DOM/DES) still powers the Match Centre / Rivalry / Smart Teams
+   sample modules, but it is never mixed into the club's player views. */
 function spotlightPool(){
-  const club=DB.players.filter(p=>p.importedT10);
-  const demo=DB.players.filter(p=>!p.importedT10&&p.team!=='CLB');
-  return [...club,...demo];
+  const club=DB.players.filter(p=>p.team==='CLB');
+  return club.length?club:DB.players;
 }
 /* team accent + label */
 function spotTeam(p){
@@ -920,25 +922,22 @@ function renderPlayers(){
   document.querySelectorAll('#playerViewTabs .chip').forEach(b=>b.classList.toggle('active',b.dataset.pv===playerView));
   grid.style.display = playerView==='cards'?'':'none';
   statsBody.style.display = playerView==='stats'?'':'none';
-  teamSel.style.display = playerView==='stats'?'':'none';
-  const team=document.querySelector('#playerFilters .active')?.dataset.team||'all';
+  teamSel.style.display='none'; /* single-club-players roster — no team filter needed */
   if(playerView==='cards'){
     grid.innerHTML='';
-    const list=DB.players.filter(p=>team==='all'||p.team===team);
-    /* the club's real players (CLB) always lead the roster; the demo squad follows */
-    const ordered=[...list.filter(p=>p.team==='CLB'),...list.filter(p=>p.team!=='CLB')];
-    ordered.forEach(p=>{
+    /* the club's real players only (CLB). The S3 demo squad (DOM/DES) stays
+       inside the sample modules (Match Centre / Rivalry / Smart Teams) but is
+       never shown in the player roster views. */
+    let list=DB.players.filter(p=>p.team==='CLB');
+    if(!list.length)list=DB.players;
+    list.forEach(p=>{
       grid.insertAdjacentHTML('beforeend',CardKit.html(p,{skin:p.id===weekMVP()?'potw':null}));
     });
     CardKit.bind(grid);
   } else {
-    renderPlayerStats(team);
+    renderPlayerStats('CLB');
   }
   document.querySelectorAll('#playerViewTabs .chip').forEach(b=>b.addEventListener('click',()=>{playerView=b.dataset.pv;renderPlayers();}));
-  document.querySelectorAll('#playerFilters .chip').forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll('#playerFilters .chip').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');renderPlayers();
-  }));
 }
 
 /* ---------------- Players → Statistics : full sortable ranking table --- */
@@ -995,7 +994,7 @@ function renderPlayerStats(teamParam){
   };
   const arrow=(k)=>k===pstatSort?(pstatDir==='asc'?'▲':'▼'):'↕';
   body.innerHTML=`
-    <div class="stat-legend hsub">S3 sample (demo squad) is computed from recorded scorecards; the <b>Club (imported)</b> players show their real T10 career numbers from the Stumps app. Click any column to re-rank — “Econ / B.Avg / B.SR” default to low-is-best. A <span class="src-tag hist">⚙</span> tag means that player's figures were entered/imported (Stumps T10 career or admin-edited), not read from the S3 sample. Blank “—” = no such record yet, never a guess.</div>
+    <div class="stat-legend hsub"><b>Club (imported)</b> players show their real T10 career numbers from the Stumps app — this table lists the club roster only. Click any column to re-rank — “Econ / B.Avg / B.SR” default to low-is-best. A <span class="src-tag hist">⚙</span> tag means that player's figures were entered/imported (Stumps T10 career or admin-edited), not read from the S3 sample. Blank “—” = no such record yet, never a guess.</div>
     <div class="stat-wrap">
       <table class="stat-table">
         <thead>
