@@ -22,6 +22,11 @@ const CardKit = {
     const subline = (p.num==null?'':'#'+p.num+' · ')+skillline;
     const acc = p.team==='DOM'?'#4d7dff':(p.team==='CLB'?'var(--gold)':'#ff5a6c');
     const bowlNote = sr.bowl==null?'no bowling record':'';
+    /* No-photo placeholder: an intentional stadium-lit silhouette + initials
+       + a "NO PHOTO" hint. A supplied portrait is never faked. */
+    const noPhoto=!p.photo;
+    const sil=`<svg class="pfs-sil" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="32" r="14"/><path d="M48 50 C29 50 17 62 17 84 L79 84 C79 62 67 50 48 50 Z"/></svg>`;
+    const faceInner=noPhoto? sil+`<div class="pfs-init">${inits}</div>`:inits;
     return `
     <article class="pcard${skin?' pcard-'+skin:''}" data-pid="${p.id}" tabindex="0" style="--pc-acc:${acc}" aria-label="${p.name} player card, batting ${sr.bat}">
       <div class="pcard-inner">
@@ -31,8 +36,8 @@ const CardKit = {
             <span class="pc-teamfull">${p.team==='CLB'?'The Club Squad':team.full}</span>
           </div>
         </div>
-        <div class="pc-photo">
-          <div class="pc-face" style="background:${faceGrad}">${inits}</div>
+        <div class="pc-photo${noPhoto?' pc-noimg':''}">
+          <div class="pc-face${noPhoto?' pc-face-np':''}" style="background:${faceGrad}">${faceInner}</div>
           ${p.photo?`<img class="pc-photo-img" src="${p.photo}" alt="${p.name}" loading="lazy" draggable="false" onerror="this.remove()">`:''}
           <span class="pc-jersey">${jersey}</span>
         </div>

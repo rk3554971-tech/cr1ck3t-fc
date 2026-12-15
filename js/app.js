@@ -1076,8 +1076,8 @@ function renderClubPlayer(p){
     </div>`:'';
   el.innerHTML=`
     <div class="pf-head pf-head-clb">
-      <div class="pf-photo pf-photo-real" style="background:linear-gradient(145deg,#7a5a12,#1c1503)">
-        <div class="pc-face" style="background:linear-gradient(145deg,#7a5a12,#1c1503);width:110px;height:110px;font-size:2.4rem">${p.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+      <div class="pf-photo pf-photo-real${p.photo?'':' pf-noimg'}" style="background:linear-gradient(145deg,#7a5a12,#1c1503)">
+        <div class="pc-face${p.photo?'':' pc-face-np'}" style="background:linear-gradient(145deg,#7a5a12,#1c1503);width:110px;height:110px;font-size:2.4rem">${p.photo?p.name.split(' ').map(x=>x[0]).slice(0,2).join(''):`<svg class="pfs-sil" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="32" r="14"/><path d="M48 50 C29 50 17 62 17 84 L79 84 C79 62 67 50 48 50 Z"/></svg><div class="pfs-init">${p.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>`}</div>
         ${p.photo?`<img class="pf-photo-img" src="${p.photo}" alt="${p.name}" onerror="this.remove()">`:''}
       </div>
       <div>
