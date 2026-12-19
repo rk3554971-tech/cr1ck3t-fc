@@ -123,7 +123,7 @@ function route(){
   const parts=h.split('/');
   const v=parts[0]||'home';
   const arg=parts[1]||null;
-  const known=['home','leaders','players','player','hall','teams','achievements','admin','battle'];
+  const known=['home','leaders','players','player','hall','teams','achievements','admin','battle','vote'];
   const target=known.includes(v)?v:'home';
   stopHomeTimers(); stopSpotAuto(); // kill home-page timers when navigating
   document.getElementById('app').dataset.view=target;
@@ -135,7 +135,7 @@ function route(){
   document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/'+target));
   document.querySelectorAll('.mobile-nav a').forEach(a=>{
     const mv=a.dataset.mnav;
-    const map={home:'home',matches:'matches',leaders:'leaders',players:'players'};
+    const map={home:'home',matches:'matches',leaders:'leaders',players:'players',vote:'vote'};
     a.classList.toggle('active',target===map[mv]);
   });
   window.scrollTo(0,0);
@@ -146,6 +146,7 @@ function route(){
     hall:renderHall,
     teams:renderSmartTeams,achievements:renderAchievements,
     battle:renderBattlePage,
+    vote:renderVote,
     admin:renderAdmin
   })[target]();
   obs();
@@ -1398,7 +1399,7 @@ function can(action){ return localStorage.getItem('cr1ck3tfc.admin')==='1'; }
 let admCur='scoring';
 function renderAdminPanel(){
   const el=document.getElementById('adminBody');
-  const tabs=['scoring','players','matches','awards','polls','audit','csv'];
+  const tabs=['scoring','players','matches','awards','votes','polls','audit','csv'];
   if(!tabs.includes(admCur))admCur='scoring';
   const cur=admCur;
   el.innerHTML=`
@@ -1419,6 +1420,7 @@ function renderAdminPanel(){
     if(admCur==='players')admPlayers(p);
     if(admCur==='matches')admMatches(p);
     if(admCur==='awards')admAwards(p);
+    if(admCur==='votes')admVotes(p);
     if(admCur==='polls')admPolls(p);
     if(admCur==='audit')admAudit(p);
     if(admCur==='csv')admCsv(p);
@@ -1895,6 +1897,238 @@ function admCsv(p){
     audit('admin','Imported '+n+' historical economy rows');toast(n+' rows imported to the historical board','✅');location.hash='#/leaders';setTimeout(()=>{boardCat='bowling';boardBoard='econ';document.getElementById('bfSeason').value='hist';renderLeaders();},50);
   });
   document.getElementById('csvExp').addEventListener('click',()=>{const n=exportStatsCSV();toast(n+' players exported','📄');audit('admin','Exported '+n+' players');});
+}
+
+/* ================================================================
+   AWARDS VOTING 2026
+   Two picks in every category and one submitted ballot per
+   device/browser. This static build has no backend/database, so the
+   ballot and live tally are stored only in this browser's localStorage;
+   votes are not transmitted or collected from other devices.
+   ================================================================ */
+const VOTE_STORAGE_KEY='cr1ck3tfc.awardsVote2026.v1';
+const VOTE_CATEGORIES=[
+  {id:'batter',short:'Batter',kicker:'Best Batter of the Year 2026',title:'Best Batter',desc:'The year’s most destructive and dependable run-makers. Pick your top two.',icon:'⚡',acc:'#ffc93c',acc2:'#ff7a18',names:['Ajay','Pushkar','Sahil','Ishant','Ankur','Harsh Thakur','Mayank','Prince','Chintu','Pulkit','Sanju','Paras Kumar']},
+  {id:'bowler',short:'Bowler',kicker:'Best Bowler of the Year 2026',title:'Best Bowler',desc:'Wicket-takers, pressure builders and game-changers with the ball.',icon:'◎',acc:'#a78bfa',acc2:'#4da3ff',names:['Pushkar','Ishant','Sahil','Ankur','Aryan','Harsh Thakur','Mayank','Prince','Sanju','Rahul Sukha','Nitish','Pulkit']},
+  {id:'fielder',short:'Fielder',kicker:'Best Fielder of the Year 2026',title:'Best Fielder',desc:'Every club player is in the race — safest hands, sharpest stops and biggest saves.',icon:'✦',acc:'#2dd4bf',acc2:'#22c55e',names:null},
+  {id:'emerging',short:'Emerging',kicker:'Emerging Player of the Year 2026',title:'Emerging Player',desc:'The breakout names who announced themselves this year.',icon:'↗',acc:'#f472b6',acc2:'#fb923c',names:['Pulkit','Sanju','Chintu','Ajay','Ritik']},
+  {id:'allrounder',short:'All-Rounder',kicker:'Best All-Rounder of the Year 2026',title:'Best All-Rounder',desc:'Bat, ball and big-match impact — the complete cricketers.',icon:'⬢',acc:'#c8ff1e',acc2:'#14b8a6',names:['Ankur','Harsh Thakur','Chintu','Ishant','Pushkar','Mayank','Sahil','Sanju','Pulkit']},
+  {id:'hardest',short:'Hardest to Hit',kicker:'Hardest Bowler to Hit for Six',title:'Hardest to Launch',desc:'Which bowler makes batters think twice before going for six?',icon:'⬣',acc:'#ff5a5e',acc2:'#f97316',names:['Pulkit','Nitish','Mayank','Prince','Sanju']},
+  {id:'trusted',short:'Trusted Player',kicker:'Most Trusted Player',title:'Trusted Player',desc:'If he is in the team, confidence rises — the whole side feels it has the upper hand.',icon:'♛',acc:'#38bdf8',acc2:'#818cf8',names:['Paras Kumar','Ishant','Prince','Harsh Thakur','Chintu','Mayank','Sanju','Pulkit','Ankur','Aryan','Nitish','Pushkar']}
+];
+function voteClubPlayers(){
+  const club=(DB.players||[]).filter(p=>p.importedT10);
+  return club.length?club:CLUB_PLAYERS;
+}
+function votePlayer(name){
+  return voteClubPlayers().find(p=>p.name===name)||CLUB_PLAYERS.find(p=>p.name===name)||{id:'',name,photo:null,t10:{},bowlT10:null};
+}
+function voteNames(cat){
+  return cat.names||voteClubPlayers().map(p=>p.name);
+}
+function voteLoad(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY)||'null');
+    if(raw&&raw.selections)return {selections:raw.selections||{},submitted:!!raw.submitted,submittedAt:raw.submittedAt||null,ballotId:raw.ballotId||null};
+  }catch(e){}
+  return {selections:{},submitted:false,submittedAt:null,ballotId:null};
+}
+function voteSave(state){
+  try{localStorage.setItem(VOTE_STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+function voteCleanSelections(state){
+  VOTE_CATEGORIES.forEach(cat=>{
+    const valid=new Set(voteNames(cat));
+    state.selections[cat.id]=(state.selections[cat.id]||[]).filter(name=>valid.has(name)).slice(0,2);
+  });
+  return state;
+}
+function voteSelectedCount(state){
+  return VOTE_CATEGORIES.reduce((sum,cat)=>sum+(state.selections[cat.id]||[]).length,0);
+}
+function voteStat(p,catId){
+  const t=p.t10||{},b=p.bowlT10||null;
+  const fmt=v=>v==null?'—':Number(v).toLocaleString('en-IN');
+  if(catId==='batter')return [`${fmt(t.runs)} runs`,`SR ${t.sr??'—'} · HS ${t.highest??'—'}`];
+  if(catId==='bowler')return b?[`${fmt(b.wickets)} wickets`,`Econ ${b.econ} · Best ${b.best}`]:['No bowling record','—'];
+  if(catId==='fielder')return [`${fmt(t.matches)} matches`,'Club squad'];
+  if(catId==='emerging')return [`${fmt(t.matches)} matches`,`${fmt(t.runs)} runs · SR ${t.sr??'—'}`];
+  if(catId==='allrounder')return [`${fmt(t.runs)} runs`,b?`${fmt(b.wickets)} wickets`:'Bowling —'];
+  if(catId==='hardest')return b?[`Econ ${b.econ}`,`Best ${b.best} · ${fmt(b.wickets)} wkts`]:['No bowling record','—'];
+  return [`Avg ${t.avg??'—'}`,`${fmt(t.runs)} runs · ${fmt(t.notOut)} not outs`];
+}
+function votePhoto(p){
+  const inits=p.name.split(' ').map(x=>x[0]).slice(0,2).join('');
+  if(p.photo)return `<span class="vote-photo"><img src="${p.photo}" alt="${p.name}" loading="lazy" draggable="false" onerror="this.remove()"></span>`;
+  return `<span class="vote-photo vote-photo-empty"><svg class="vote-sil" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="32" r="14"/><path d="M48 50 C29 50 17 62 17 84 L79 84 C79 62 67 50 48 50 Z"/></svg><span class="vote-initials">${inits}</span></span>`;
+}
+function voteCard(cat,name,state,index){
+  const p=votePlayer(name);
+  const selected=(state.selections[cat.id]||[]).includes(name);
+  const stat=voteStat(p,cat.id);
+  return `<article class="vote-card${selected?' selected':''}" data-vote-card data-cat="${cat.id}" data-name="${name}" style="--d:${index*35}ms">
+    <button type="button" class="vote-pick" aria-pressed="${selected}" ${state.submitted?'disabled':''} aria-label="${selected?'Remove':'Select'} ${name} for ${cat.title}">
+      <span class="vote-check" aria-hidden="true">✓</span>
+      ${votePhoto(p)}
+      <span class="vote-name">${name}</span>
+      <span class="vote-stat"><b>${stat[0]}</b><small>${stat[1]}</small></span>
+      ${p.badge&&p.badge.label?`<span class="vote-badge">${p.badge.label}</span>`:''}
+    </button>
+  </article>`;
+}
+function voteResultsHTML(state){
+  if(!state.submitted){
+    return `<div class="vote-results-empty"><span class="vote-live-dot" aria-hidden="true"></span><div><h3>No ballot submitted on this device yet</h3><p>When a ballot is submitted in this browser, its category tally will appear here in Admin.</p></div></div>`;
+  }
+  return `<div class="vote-result-grid">${VOTE_CATEGORIES.map(cat=>{
+    const names=voteNames(cat);
+    const picks=state.selections[cat.id]||[];
+    const rows=names.map((name,i)=>({name,i,count:picks.includes(name)?1:0})).sort((a,b)=>b.count-a.count||a.i-b.i);
+    const top=rows.filter(r=>r.count>0).slice(0,5);
+    return `<div class="vote-result-cat" style="--vote-acc:${cat.acc};--vote-acc2:${cat.acc2}">
+      <div class="vote-result-head"><h3>${cat.title}</h3><span>2 votes</span></div>
+      ${top.map(r=>`<div class="vote-result-row"><span>${r.name}</span><b>${r.count} vote · 50%</b><span class="vote-result-bar"><i style="--w:50%"></i></span></div>`).join('')}
+      <p class="vote-result-note">${names.length-top.length} other contenders · 0 votes on this device</p>
+    </div>`;
+  }).join('')}</div>`;
+}
+function admVotes(p){
+  const state=voteCleanSelections(voteLoad());
+  const submitted=state.submitted;
+  p.innerHTML=`
+    <div class='ap-card'>
+      <h3>Awards Voting Results</h3>
+      <div class='hsub' style='margin-bottom:10px'>Private admin view. Results are not shown on the public voting page.</div>
+      <div class='ap-row'>
+        <div class='field'><span class='card-title' style='margin:0'>Ballot status</span><b style='color:${submitted?'var(--lime)':'var(--gold)'}'>${submitted?'Submitted':'Not submitted'}</b></div>
+        <div class='field'><span class='card-title' style='margin:0'>Ballot ID</span><b>${state.ballotId||'—'}</b></div>
+        <div class='field'><span class='card-title' style='margin:0'>Submitted</span><b>${state.submittedAt?new Date(state.submittedAt).toLocaleString('en-IN'):'—'}</b></div>
+      </div>
+    </div>
+    <section class='vote-results' style='margin-top:18px'>
+      <div class='vote-results-head'><div><span class='vote-kicker'>Admin only</span><h2>Live Results</h2></div><span class='vote-live-pill'><span class='vote-live-dot' aria-hidden='true'></span>This device</span></div>
+      ${voteResultsHTML(state)}
+      <p class='vote-local-note'>This static site has no database, so this tally only includes the ballot submitted in this browser/device. Votes from other phones are not transmitted here; collecting every ballot live requires a connected backend or voters sending their shared ballot to you.</p>
+    </section>`;
+  if(!window.__cr1ck3tVoteAdminStorageBound){
+    window.__cr1ck3tVoteAdminStorageBound=true;
+    window.addEventListener('storage',e=>{
+      if(e.key===VOTE_STORAGE_KEY&&location.hash.startsWith('#/admin')&&admCur==='votes'&&localStorage.getItem('cr1ck3tfc.admin')==='1')renderAdminPanel();
+    });
+  }
+}
+function voteShareText(state){
+  return ['CR1CK3T FC Awards 2026 — my ballot',...VOTE_CATEGORIES.map(cat=>`${cat.title}: ${(state.selections[cat.id]||[]).join(' + ')}`)].join('\n');
+}
+function renderVote(){
+  const el=document.getElementById('voteBody');
+  if(!el)return;
+  const state=voteCleanSelections(voteLoad());
+  const totalNeeded=VOTE_CATEGORIES.length*2;
+  el.innerHTML=`<div class="vote-shell">
+    <div class="vote-hero">
+      <span class="vote-orb vote-orb-a" aria-hidden="true"></span><span class="vote-orb vote-orb-b" aria-hidden="true"></span>
+      <span class="vote-kicker">CR1CK3T FC Annual Awards 2026</span>
+      <h1>Vote for <em>Glory</em></h1>
+      <p>Seven awards. Two picks in every category. Choose the players who owned the year.</p>
+      <div class="vote-rules"><span>7 categories</span><span>2 picks each</span><span>1 ballot per device</span></div>
+    </div>
+    ${state.submitted?`<div class="vote-success"><span class="vote-success-icon" aria-hidden="true">✓</span><div><h2>Ballot locked in</h2><p>Ballot ${state.ballotId||''} · ${state.submittedAt?new Date(state.submittedAt).toLocaleString('en-IN'):''}. Thanks for backing your players.</p></div></div>`:''}
+    <div class="vote-jump" aria-label="Award categories">${VOTE_CATEGORIES.map(cat=>`<button type="button" data-vote-jump="${cat.id}" style="--vote-acc:${cat.acc}">${cat.short}</button>`).join('')}</div>
+    ${VOTE_CATEGORIES.map((cat,ci)=>`<section class="vote-cat" id="vote-cat-${cat.id}" style="--vote-acc:${cat.acc};--vote-acc2:${cat.acc2};--d:${ci*70}ms">
+      <div class="vote-cat-head">
+        <span class="vote-cat-icon" aria-hidden="true">${cat.icon}</span>
+        <div class="vote-cat-copy"><span>${cat.kicker}</span><h2>${cat.title}</h2><p>${cat.desc}</p></div>
+        <span class="vote-count" data-vote-count="${cat.id}">${(state.selections[cat.id]||[]).length}/2 picked</span>
+      </div>
+      <div class="vote-grid${cat.id==='fielder'?' compact':''}">${voteNames(cat).map((name,i)=>voteCard(cat,name,state,i)).join('')}</div>
+    </section>`).join('')}
+    <div class="vote-ballot-bar">
+      <div class="vote-progress"><div class="vote-progress-label"><b data-vote-progress-text></b><span data-vote-progress-cats></span></div><div class="vote-progress-track"><i class="vote-progress-fill" data-vote-progress-fill></i></div></div>
+      ${state.submitted?`<button type="button" class="vote-share" id="voteShare">Share Ballot</button>`:''}
+      <button type="button" class="vote-submit" id="voteSubmit"></button>
+    </div>
+  </div>`;
+  el.querySelectorAll('[data-vote-jump]').forEach(btn=>btn.addEventListener('click',()=>{
+    document.getElementById('vote-cat-'+btn.dataset.voteJump)?.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  const update=()=>{
+    const total=voteSelectedCount(state);
+    const completeCats=VOTE_CATEGORIES.filter(cat=>(state.selections[cat.id]||[]).length===2).length;
+    VOTE_CATEGORIES.forEach(cat=>{
+      const count=(state.selections[cat.id]||[]).length;
+      const label=el.querySelector(`[data-vote-count="${cat.id}"]`);
+      if(label)label.textContent=`${count}/2 picked`;
+      document.getElementById('vote-cat-'+cat.id)?.classList.toggle('complete',count===2);
+    });
+    const fill=el.querySelector('[data-vote-progress-fill]');
+    if(fill)fill.style.width=Math.round(total/totalNeeded*100)+'%';
+    const text=el.querySelector('[data-vote-progress-text]');
+    if(text)text.textContent=`${total}/${totalNeeded} picks`;
+    const cats=el.querySelector('[data-vote-progress-cats]');
+    if(cats)cats.textContent=`${completeCats}/7 categories complete`;
+    const submit=el.querySelector('#voteSubmit');
+    if(submit){
+      submit.disabled=state.submitted||total!==totalNeeded;
+      submit.textContent=state.submitted?'Ballot Submitted ✓':(total===totalNeeded?'Submit My Ballot':`Pick ${totalNeeded-total} More`);
+    }
+  };
+  el.querySelectorAll('[data-vote-card]').forEach(card=>{
+    const btn=card.querySelector('.vote-pick');
+    btn.addEventListener('click',()=>{
+      if(state.submitted)return;
+      const catId=card.dataset.cat,name=card.dataset.name;
+      const picks=state.selections[catId]||[];
+      const idx=picks.indexOf(name);
+      if(idx>=0){
+        picks.splice(idx,1);
+        card.classList.remove('selected');
+        btn.setAttribute('aria-pressed','false');
+      }else{
+        if(picks.length>=2){
+          toast('Only 2 picks in this category — remove one first','⚠');
+          const sec=document.getElementById('vote-cat-'+catId);
+          if(sec){sec.classList.remove('vote-shake');void sec.offsetWidth;sec.classList.add('vote-shake');setTimeout(()=>sec.classList.remove('vote-shake'),450);}
+          return;
+        }
+        picks.push(name);
+        card.classList.add('selected');
+        btn.setAttribute('aria-pressed','true');
+      }
+      state.selections[catId]=picks;
+      voteSave(state);
+      update();
+    });
+  });
+  const submit=el.querySelector('#voteSubmit');
+  if(submit)submit.addEventListener('click',()=>{
+    if(voteSelectedCount(state)!==totalNeeded){toast('Pick exactly 2 players in every category','⚠');return;}
+    if(!confirm('Submit your ballot? You can vote only once from this device.'))return;
+    state.submitted=true;
+    state.submittedAt=new Date().toISOString();
+    state.ballotId='CF26-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    voteSave(state);
+    if(typeof confetti==='function')confetti();
+    renderVote();
+    window.scrollTo({top:0,behavior:'smooth'});
+    toast('Ballot submitted — thank you','🏆');
+  });
+  const share=el.querySelector('#voteShare');
+  if(share)share.addEventListener('click',async()=>{
+    const text=voteShareText(state);
+    try{
+      if(navigator.share){await navigator.share({title:'CR1CK3T FC Awards 2026 ballot',text});return;}
+      await navigator.clipboard.writeText(text);
+      toast('Ballot copied — send it to the club','📋');
+    }catch(e){}
+  });
+  update();
+  if(!window.__cr1ck3tVoteStorageBound){
+    window.__cr1ck3tVoteStorageBound=true;
+    window.addEventListener('storage',e=>{
+      if(e.key===VOTE_STORAGE_KEY&&location.hash.startsWith('#/vote'))renderVote();
+    });
+  }
 }
 
 /* ---------- demo DB init on load ---------- */
