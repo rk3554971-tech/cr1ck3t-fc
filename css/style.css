@@ -1361,6 +1361,62 @@ body.low-anim .reveal{opacity:1;transform:none;transition:none}
   .dh-title{font-size:1.9rem;white-space:normal;text-align:center}
 }
 
+/* ---------- Best Player of the Year — voting announcement ---------- */
+.bpoy-vote-section{padding-top:20px;padding-bottom:0}
+.bpoy-vote-banner{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;
+  padding:18px 22px;border-radius:18px;border:1px solid rgba(255,201,60,.55);
+  background:
+    radial-gradient(55% 140% at 0% 50%,rgba(255,201,60,.22),transparent 62%),
+    radial-gradient(45% 140% at 100% 50%,rgba(200,255,30,.13),transparent 62%),
+    linear-gradient(110deg,rgba(255,201,60,.14),rgba(200,255,30,.06) 52%,rgba(255,201,60,.11)),#0b0d08;
+  box-shadow:0 18px 46px rgba(0,0,0,.48),0 0 34px rgba(255,201,60,.12),inset 0 1px 0 rgba(255,240,200,.16);
+}
+.bpoy-vote-banner::after{
+  content:'';position:absolute;top:-45%;bottom:-45%;left:-18%;width:16%;pointer-events:none;
+  transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);
+}
+.bpoy-vote-icon{
+  position:relative;z-index:1;flex:0 0 auto;width:52px;height:52px;display:grid;place-items:center;
+  border-radius:50%;color:#1c1503;background:linear-gradient(145deg,#ffe9a8,#ffc93c 55%,#d99a1f);
+  box-shadow:0 10px 26px rgba(255,201,60,.28),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.bpoy-vote-icon svg{width:27px;height:27px}
+.bpoy-vote-copy{position:relative;z-index:1;flex:1;min-width:0}
+.bpoy-vote-kicker{
+  display:block;color:var(--gold);font-size:.66rem;font-weight:800;
+  letter-spacing:.28em;text-transform:uppercase;
+}
+.bpoy-vote-copy h2{
+  margin:3px 0 4px;font-family:var(--font-cond);font-size:clamp(1.55rem,4vw,2.35rem);
+  font-weight:900;line-height:1;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);
+}
+.bpoy-vote-copy h2 em{
+  font-style:normal;background:linear-gradient(100deg,#ffe9a8,#ffc93c 48%,#d99a1f);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.bpoy-vote-copy p{color:var(--txt-dim);font-size:.92rem;line-height:1.45}
+.bpoy-vote-status{
+  position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+  padding:9px 13px;border-radius:99px;border:1px solid rgba(200,255,30,.55);
+  background:rgba(200,255,30,.11);color:var(--lime);font-family:var(--font-cond);
+  font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+}
+.bpoy-vote-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 0 0 rgba(200,255,30,.55);animation:bpoyVotePulse 1.6s ease-out infinite;
+}
+@keyframes bpoyVotePulse{70%{box-shadow:0 0 0 8px rgba(200,255,30,0)}100%{box-shadow:0 0 0 0 rgba(200,255,30,0)}}
+@media(max-width:640px){
+  .bpoy-vote-section{padding-top:16px}
+  .bpoy-vote-banner{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:16px}
+  .bpoy-vote-icon{width:44px;height:44px}
+  .bpoy-vote-icon svg{width:23px;height:23px}
+  .bpoy-vote-status{grid-column:2;justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.bpoy-vote-dot{animation:none}}
+body.low-anim .bpoy-vote-dot{animation:none}
+
 /* ---------- Awards ceremony — black & gold ---------- */
 .awards-section{padding-top:24px;padding-bottom:40px}
 .aw-ceremony{
