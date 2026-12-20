@@ -1352,6 +1352,7 @@ const ADMIN_USER='admin', ADMIN_PASS='Ritik@8168';
 function loginAdmin(user,pass){
   if(user.trim()===ADMIN_USER&&pass===ADMIN_PASS){
     localStorage.setItem('cr1ck3tfc.admin','1');
+    sessionStorage.setItem('cr1ck3tfc.adminPass',pass);
     audit('admin','Admin logged in');
     return true;
   }
@@ -1359,6 +1360,7 @@ function loginAdmin(user,pass){
 }
 function logoutAdmin(){
   localStorage.removeItem('cr1ck3tfc.admin');
+  sessionStorage.removeItem('cr1ck3tfc.adminPass');
   audit('admin','Admin logged out');
 }
 function renderAdmin(){
@@ -1902,11 +1904,13 @@ function admCsv(p){
 /* ================================================================
    AWARDS VOTING 2026
    Two picks in every category and one submitted ballot per
-   device/browser. This static build has no backend/database, so the
-   ballot and live tally are stored only in this browser's localStorage;
-   votes are not transmitted or collected from other devices.
+   device/browser. Ballots are sent to /api/vote and stored in Supabase;
+   aggregated results are available only through Admin → Votes.
+   If the backend is temporarily unreachable, the ballot stays locked
+   on this device as pending and auto-syncs on a later visit.
    ================================================================ */
 const VOTE_STORAGE_KEY='cr1ck3tfc.awardsVote2026.v1';
+const VOTE_DEVICE_KEY='cr1ck3tfc.awardsVoteDevice.v1';
 const VOTE_CATEGORIES=[
   {id:'batter',short:'Batter',kicker:'Best Batter of the Year 2026',title:'Best Batter',desc:'The year’s most destructive and dependable run-makers. Pick your top two.',icon:'⚡',acc:'#ffc93c',acc2:'#ff7a18',names:['Ajay','Pushkar','Sahil','Ishant','Ankur','Harsh Thakur','Mayank','Prince','Chintu','Pulkit','Sanju','Paras Kumar']},
   {id:'bowler',short:'Bowler',kicker:'Best Bowler of the Year 2026',title:'Best Bowler',desc:'Wicket-takers, pressure builders and game-changers with the ball.',icon:'◎',acc:'#a78bfa',acc2:'#4da3ff',names:['Pushkar','Ishant','Sahil','Ankur','Aryan','Harsh Thakur','Mayank','Prince','Sanju','Rahul Sukha','Nitish','Pulkit']},
@@ -1929,12 +1933,69 @@ function voteNames(cat){
 function voteLoad(){
   try{
     const raw=JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY)||'null');
-    if(raw&&raw.selections)return {selections:raw.selections||{},submitted:!!raw.submitted,submittedAt:raw.submittedAt||null,ballotId:raw.ballotId||null};
+    if(raw&&raw.selections)return {selections:raw.selections||{},submitted:!!raw.submitted,serverConfirmed:!!raw.serverConfirmed,submittedAt:raw.submittedAt||null,ballotId:raw.ballotId||null};
   }catch(e){}
-  return {selections:{},submitted:false,submittedAt:null,ballotId:null};
+  return {selections:{},submitted:false,serverConfirmed:false,submittedAt:null,ballotId:null};
 }
 function voteSave(state){
   try{localStorage.setItem(VOTE_STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+function voteDeviceId(){
+  try{
+    let id=localStorage.getItem(VOTE_DEVICE_KEY)||'';
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){
+      const bytes=new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(VOTE_DEVICE_KEY,id);
+    }
+    return id;
+  }catch(e){
+    return 'device-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  }
+}
+async function voteSubmitToServer(state){
+  try{
+    const res=await fetch('/api/vote',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({deviceId:voteDeviceId(),selections:state.selections})
+    });
+    const data=await res.json().catch(()=>null);
+    if((res.status===201||res.status===409)&&data&&data.ballot){
+      state.selections=data.ballot.selections;
+      state.submitted=true;
+      state.serverConfirmed=true;
+      state.ballotId=data.ballot.ballotId;
+      state.submittedAt=data.ballot.submittedAt;
+      voteSave(state);
+      return {ok:true,changed:true,alreadySubmitted:!!data.alreadySubmitted,ballot:data.ballot};
+    }
+    return {ok:false,status:res.status,error:(data&&data.error)||'Voting service could not accept your ballot.'};
+  }catch(e){
+    return {ok:false,error:'Network error — voting service unreachable.'};
+  }
+}
+async function voteSync(state){
+  try{
+    const res=await fetch('/api/vote?deviceId='+encodeURIComponent(voteDeviceId()),{headers:{Accept:'application/json'}});
+    const data=await res.json().catch(()=>null);
+    if(!res.ok||!data||!data.ok)return {ok:false,status:res.status,error:(data&&data.error)||'Voting service unavailable.'};
+    if(data.ballot){
+      const changed=!state.submitted||!state.serverConfirmed||state.ballotId!==data.ballot.ballotId;
+      state.selections=data.ballot.selections;
+      state.submitted=true;
+      state.serverConfirmed=true;
+      state.ballotId=data.ballot.ballotId;
+      state.submittedAt=data.ballot.submittedAt;
+      voteSave(state);
+      return {ok:true,changed,ballot:data.ballot};
+    }
+    if(state.submitted&&!state.serverConfirmed)return voteSubmitToServer(state);
+    return {ok:true,changed:false};
+  }catch(e){
+    return {ok:false,error:'Network error — voting service unreachable.'};
+  }
 }
 function voteCleanSelections(state){
   VOTE_CATEGORIES.forEach(cat=>{
@@ -1976,9 +2037,22 @@ function voteCard(cat,name,state,index){
     </button>
   </article>`;
 }
-function voteResultsHTML(state){
+function voteResultsHTML(state,results=null){
+  if(results){
+    return `<div class="vote-result-grid">${VOTE_CATEGORIES.map(cat=>{
+      const serverCat=(results.categories||[]).find(c=>c.id===cat.id)||{contenders:[],totalVotes:0};
+      const totalVotes=serverCat.totalVotes||0;
+      return `<div class="vote-result-cat" style="--vote-acc:${cat.acc};--vote-acc2:${cat.acc2}">
+        <div class="vote-result-head"><h3>${cat.title}</h3><span>${totalVotes} votes</span></div>
+        ${serverCat.contenders.map(r=>{
+          const pct=totalVotes?Math.round(r.count/totalVotes*100):0;
+          return `<div class="vote-result-row"><span>${r.name}</span><b>${r.count} vote${r.count===1?'':'s'} · ${pct}%</b><span class="vote-result-bar"><i style="--w:${pct}%"></i></span></div>`;
+        }).join('')}
+      </div>`;
+    }).join('')}</div>`;
+  }
   if(!state.submitted){
-    return `<div class="vote-results-empty"><span class="vote-live-dot" aria-hidden="true"></span><div><h3>No ballot submitted on this device yet</h3><p>When a ballot is submitted in this browser, its category tally will appear here in Admin.</p></div></div>`;
+    return `<div class="vote-results-empty"><span class="vote-live-dot" aria-hidden="true"></span><div><h3>No ballot submitted on this device yet</h3><p>Aggregated results from every device appear here once the voting backend is connected.</p></div></div>`;
   }
   return `<div class="vote-result-grid">${VOTE_CATEGORIES.map(cat=>{
     const names=voteNames(cat);
@@ -1992,24 +2066,59 @@ function voteResultsHTML(state){
     </div>`;
   }).join('')}</div>`;
 }
+let admVoteError='';
 function admVotes(p){
   const state=voteCleanSelections(voteLoad());
-  const submitted=state.submitted;
-  p.innerHTML=`
+  const pass=sessionStorage.getItem('cr1ck3tfc.adminPass')||'';
+  const shell=inner=>`
     <div class='ap-card'>
       <h3>Awards Voting Results</h3>
       <div class='hsub' style='margin-bottom:10px'>Private admin view. Results are not shown on the public voting page.</div>
       <div class='ap-row'>
-        <div class='field'><span class='card-title' style='margin:0'>Ballot status</span><b style='color:${submitted?'var(--lime)':'var(--gold)'}'>${submitted?'Submitted':'Not submitted'}</b></div>
+        <div class='field'><span class='card-title' style='margin:0'>This device</span><b style='color:${state.serverConfirmed?'var(--lime)':'var(--gold)'}'>${state.serverConfirmed?'Counted':(state.submitted?'Pending sync':'Not submitted')}</b></div>
         <div class='field'><span class='card-title' style='margin:0'>Ballot ID</span><b>${state.ballotId||'—'}</b></div>
         <div class='field'><span class='card-title' style='margin:0'>Submitted</span><b>${state.submittedAt?new Date(state.submittedAt).toLocaleString('en-IN'):'—'}</b></div>
       </div>
-    </div>
-    <section class='vote-results' style='margin-top:18px'>
-      <div class='vote-results-head'><div><span class='vote-kicker'>Admin only</span><h2>Live Results</h2></div><span class='vote-live-pill'><span class='vote-live-dot' aria-hidden='true'></span>This device</span></div>
-      ${voteResultsHTML(state)}
-      <p class='vote-local-note'>This static site has no database, so this tally only includes the ballot submitted in this browser/device. Votes from other phones are not transmitted here; collecting every ballot live requires a connected backend or voters sending their shared ballot to you.</p>
-    </section>`;
+    </div>${inner}`;
+  if(!pass){
+    p.innerHTML=shell(`<div class='ap-card' style='margin-top:18px'><h3>Unlock voting results</h3><div class='hsub' style='margin-bottom:10px'>${admVoteError||'Enter the admin password again to load aggregated results from every device.'}</div><div class='ap-row'><div class='field' style='flex:2'><label>Admin password</label><input type='password' id='admVotePass' autocomplete='current-password' placeholder='Password'></div></div><div class='ap-actions'><button class='btn btn-lime btn-sm' id='admVoteUnlock'>Load results</button></div></div>`);
+    const unlock=()=>{
+      const value=document.getElementById('admVotePass').value;
+      if(!value){toast('Enter the admin password','🔒');return;}
+      sessionStorage.setItem('cr1ck3tfc.adminPass',value);
+      admVoteError='';
+      admVotes(p);
+    };
+    document.getElementById('admVoteUnlock').addEventListener('click',unlock);
+    document.getElementById('admVotePass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+    return;
+  }
+  p.innerHTML=shell(`<section class='vote-results' style='margin-top:18px'><div class='vote-results-head'><div><span class='vote-kicker'>Admin only</span><h2>Live Results</h2></div><span class='vote-live-pill'><span class='vote-live-dot' aria-hidden='true'></span>All devices</span></div><div class='vote-results-empty'><span class='vote-live-dot' aria-hidden='true'></span><div><h3>Loading live results…</h3><p>Fetching the aggregated tally from the voting backend.</p></div></div></section>`);
+  (async()=>{
+    await voteSync(state);
+    let res=null,data=null;
+    try{
+      res=await fetch('/api/admin-results',{headers:{Accept:'application/json','x-admin-password':pass}});
+      data=await res.json().catch(()=>null);
+    }catch(e){}
+    if(admCur!=='votes'||!document.body.contains(p))return;
+    if(res&&res.ok&&data&&data.ok){
+      const results=data.results;
+      p.innerHTML=shell(`<section class='vote-results' style='margin-top:18px'><div class='vote-results-head'><div><span class='vote-kicker'>Admin only · ${results.totalBallots} ballot${results.totalBallots===1?'':'s'}</span><h2>Live Results</h2></div><span class='vote-live-pill'><span class='vote-live-dot' aria-hidden='true'></span>All devices</span></div>${voteResultsHTML(state,results)}<p class='vote-local-note'>Aggregated from every submitted device. Updated ${new Date(results.updatedAt).toLocaleString('en-IN')}.</p><div class='ap-actions'><button class='btn btn-ghost btn-sm' id='admVoteRefresh'>Refresh results</button></div></section>`);
+    }else if(res&&res.status===401){
+      sessionStorage.removeItem('cr1ck3tfc.adminPass');
+      admVoteError='That password was not accepted by the voting backend. Check ADMIN_PASSWORD in Vercel matches the admin login password.';
+      admVotes(p);
+      return;
+    }else{
+      const msg=res&&res.status===503
+        ? 'Voting backend is not connected yet. Run the Supabase SQL setup, set the Supabase and ADMIN_PASSWORD environment variables in Vercel, then redeploy.'
+        : 'Could not load aggregated results right now.';
+      p.innerHTML=shell(`<section class='vote-results' style='margin-top:18px'><div class='vote-results-head'><div><span class='vote-kicker'>Admin only</span><h2>Live Results</h2></div><span class='vote-live-pill'><span class='vote-live-dot' aria-hidden='true'></span>Backend pending</span></div><p class='vote-local-note' style='margin:0 0 16px;padding:0;border:0'>${msg} Showing this device only below.</p>${voteResultsHTML(state)}<div class='ap-actions'><button class='btn btn-ghost btn-sm' id='admVoteRefresh'>Try again</button></div></section>`);
+    }
+    const refresh=document.getElementById('admVoteRefresh');
+    if(refresh)refresh.addEventListener('click',()=>admVotes(p));
+  })();
   if(!window.__cr1ck3tVoteAdminStorageBound){
     window.__cr1ck3tVoteAdminStorageBound=true;
     window.addEventListener('storage',e=>{
@@ -2033,7 +2142,7 @@ function renderVote(){
       <p>Seven awards. Two picks in every category. Choose the players who owned the year.</p>
       <div class="vote-rules"><span>7 categories</span><span>2 picks each</span><span>1 ballot per device</span></div>
     </div>
-    ${state.submitted?`<div class="vote-success"><span class="vote-success-icon" aria-hidden="true">✓</span><div><h2>Ballot locked in</h2><p>Ballot ${state.ballotId||''} · ${state.submittedAt?new Date(state.submittedAt).toLocaleString('en-IN'):''}. Thanks for backing your players.</p></div></div>`:''}
+    ${state.submitted?`<div class="vote-success"><span class="vote-success-icon" aria-hidden="true">✓</span><div><h2>${state.serverConfirmed?'Ballot locked in':'Ballot saved'}</h2><p>Ballot ${state.ballotId||''} · ${state.submittedAt?new Date(state.submittedAt).toLocaleString('en-IN'):''}. ${state.serverConfirmed?'Thanks for backing your players.':'Saved on this device — it will sync automatically when the voting service is reachable.'}</p></div></div>`:''}
     <div class="vote-jump" aria-label="Award categories">${VOTE_CATEGORIES.map(cat=>`<button type="button" data-vote-jump="${cat.id}" style="--vote-acc:${cat.acc}">${cat.short}</button>`).join('')}</div>
     ${VOTE_CATEGORIES.map((cat,ci)=>`<section class="vote-cat" id="vote-cat-${cat.id}" style="--vote-acc:${cat.acc};--vote-acc2:${cat.acc2};--d:${ci*70}ms">
       <div class="vote-cat-head">
@@ -2101,17 +2210,32 @@ function renderVote(){
     });
   });
   const submit=el.querySelector('#voteSubmit');
-  if(submit)submit.addEventListener('click',()=>{
+  if(submit)submit.addEventListener('click',async()=>{
     if(voteSelectedCount(state)!==totalNeeded){toast('Pick exactly 2 players in every category','⚠');return;}
     if(!confirm('Submit your ballot? You can vote only once from this device.'))return;
+    submit.disabled=true;
+    submit.textContent='Submitting…';
+    const result=await voteSubmitToServer(state);
+    if(result.ok){
+      if(typeof confetti==='function')confetti();
+      renderVote();
+      window.scrollTo({top:0,behavior:'smooth'});
+      toast(result.alreadySubmitted?'Your ballot was already counted':'Ballot submitted — thank you','🏆');
+      return;
+    }
+    if(result.status===400||result.status===429){
+      toast(result.error,'⚠');
+      update();
+      return;
+    }
     state.submitted=true;
-    state.submittedAt=new Date().toISOString();
-    state.ballotId='CF26-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    state.serverConfirmed=false;
+    state.submittedAt=state.submittedAt||new Date().toISOString();
+    state.ballotId=state.ballotId||('CF26-'+Math.random().toString(36).slice(2,8).toUpperCase());
     voteSave(state);
-    if(typeof confetti==='function')confetti();
     renderVote();
     window.scrollTo({top:0,behavior:'smooth'});
-    toast('Ballot submitted — thank you','🏆');
+    toast('Ballot saved on this device — it will sync when the backend opens','💾');
   });
   const share=el.querySelector('#voteShare');
   if(share)share.addEventListener('click',async()=>{
@@ -2123,6 +2247,13 @@ function renderVote(){
     }catch(e){}
   });
   update();
+  if(!window.__cr1ck3tVoteSyncing){
+    window.__cr1ck3tVoteSyncing=true;
+    voteSync(state).then(result=>{
+      window.__cr1ck3tVoteSyncing=false;
+      if(result.changed&&location.hash.startsWith('#/vote'))renderVote();
+    });
+  }
   if(!window.__cr1ck3tVoteStorageBound){
     window.__cr1ck3tVoteStorageBound=true;
     window.addEventListener('storage',e=>{

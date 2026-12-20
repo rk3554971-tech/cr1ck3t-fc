@@ -50,7 +50,7 @@ seed.
 
 ## Modules
 
-- **Home** — in order: cinematic hero ("ONE CLUB. ONE LEGACY."), **Annual Cricket Awards 2026** ceremony right below the hero (status machine coming-soon → nominations → voting → closed → winners; the coming-soon stage shows "PLAYER OF THE YEAR 2026" with no fake nominees/dates/countdowns; demo voting is local-only, server-enforced in production), club overview counters (imported T10 career, no claimed match totals), **Kings of the Club** (six record-holder cards — each with its own metallic accent identity, cricket icon, silhouette avatar, and the record stat as the hero element), **Squad Spotlight** (cinematic player-reveal card: prominent BAT/BOWL ratings, compact key career stats, prev/next + auto-rotation with pause, mobile swipe, silhouette portrait unless the club supplies a real photo), **History Makers** (four compact record cards: most career wickets, career century, most career runs, biggest haul — derived from the imported T10 record; the full Records & Milestones dashboard now lives in the Hall of Fame), a **Player Battle promo banner** (two premium silhouettes + VS, "Compare Players" → the dedicated `#/battle` page), **Upcoming Matches** (renders only when an admin has created *and* confirmed a real fixture — otherwise the section is hidden entirely; no sample fixtures or fabricated results on the public home), and the club-identity nav tiles (Meet the Squad, Leaderboards, Hall of Fame, Community, Player Battle).
+- **Home** — in order: cinematic hero ("ONE CLUB. ONE LEGACY."), **Annual Cricket Awards 2026** ceremony right below the hero (status machine coming-soon → nominations → voting → closed → winners; the coming-soon stage shows "PLAYER OF THE YEAR 2026" with no fake nominees/dates/countdowns; Awards voting is collected through the Vercel API/Supabase backend when configured), club overview counters (imported T10 career, no claimed match totals), **Kings of the Club** (six record-holder cards — each with its own metallic accent identity, cricket icon, silhouette avatar, and the record stat as the hero element), **Squad Spotlight** (cinematic player-reveal card: prominent BAT/BOWL ratings, compact key career stats, prev/next + auto-rotation with pause, mobile swipe, silhouette portrait unless the club supplies a real photo), **History Makers** (four compact record cards: most career wickets, career century, most career runs, biggest haul — derived from the imported T10 record; the full Records & Milestones dashboard now lives in the Hall of Fame), a **Player Battle promo banner** (two premium silhouettes + VS, "Compare Players" → the dedicated `#/battle` page), **Upcoming Matches** (renders only when an admin has created *and* confirmed a real fixture — otherwise the section is hidden entirely; no sample fixtures or fabricated results on the public home), and the club-identity nav tiles (Meet the Squad, Leaderboards, Hall of Fame, Community, Player Battle).
 - **Player Battle** — dedicated `#/battle` comparison page: two premium silhouette cards, searchable player selects, a cinematic VS coin, and batting / bowling panels shown separately. Economy, bowling average and bowling strike rate are marked "lower is better"; missing stats render "—" (never 0); ties are labelled. Same authoritative ratings/stats as every other surface.
 - **Rivalry** — H2H (imported all-time + computed S3), form, biggest margins, highest total.
 - **Match Centre** — All / Live / Upcoming / Completed tabs; full scorecards, fall of wickets, partnerships, over-by-over momentum, PNG + CSV export.
@@ -84,6 +84,22 @@ The app isolates all persistence behind one module: `js/engine.js` → `loadDB /
 4. Role checks (`can(role, action)`) currently mirror the server; keep the server as the source of truth.
 
 No secrets or privileged credentials are present in this codebase.
+
+## Awards voting backend
+
+The Awards 2026 ballot uses Vercel serverless functions plus Supabase Postgres so votes from every device aggregate into **Admin → Votes**:
+
+- `POST /api/vote` validates exactly two contenders in each of the seven categories and stores one ballot per device ID.
+- `GET /api/vote?deviceId=...` restores that device's submitted ballot.
+- `GET /api/admin-results` returns aggregated results only when the `x-admin-password` header matches the server-side `ADMIN_PASSWORD`.
+
+To enable it:
+
+1. In Supabase Dashboard → SQL Editor, run `supabase/awards-voting.sql` once.
+2. In Vercel project environment variables, set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_PASSWORD` (the same password used for the Admin login).
+3. Redeploy.
+
+The Supabase service-role/secret key is server-side only: never paste it in chat, put it in frontend code, or commit it to GitHub. Until Supabase is connected, submitted ballots stay locked as pending on the voter's device and auto-sync on a later visit. Results are never shown on the public voting page.
 
 ## Tests
 
